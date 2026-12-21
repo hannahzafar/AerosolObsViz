@@ -2,5 +2,7 @@
 eodag_workspace_download/
 logs/
 fileslist*.txt
+.ipynb_checkpoints
+notebooks/
 
 
