@@ -5,7 +5,7 @@ import earthaccess
 from aerosolobsviz.download_utils import validate_date
 
 
-def parse_arguments():
+def parse_earthaccess_args():
     """
     Parse command line arguments for target file(s).
 
@@ -30,7 +30,7 @@ def parse_arguments():
         "--granule-string",
         type=str,
         required=False,
-        help="Granule string (fix for VIIRS 16-day running average products)",
+        help="Granule string",
     )
 
     parser.add_argument(
@@ -67,9 +67,27 @@ def setup_earthdata_auth():
         return None
 
 
-def query_files():
-    # Parse input args
-    args = parse_arguments()
+'''
+def search_datasets(instrument=instrument,keyword=keyword):
+
+    """
+    Search for all PACE aerosol collections using EarthAccess API.
+    Returns: list of datasets
+    """
+    setup_earthdata_auth()
+    if instruments:
+        kwargs = {"keyword": keyword, "cloud_hosted": True}
+        datasets = []
+        for instrument in instruments:
+            datasets += earthaccess.search_datasets(
+                keyword=keyword, cloud_hosted=True, instrument=instrument
+            )
+    datasets = earthaccess.search_datasets(keyword=keyword, cloud_hosted=True)
+    return datasets
+'''
+
+def query_files(args):
+    print("Using EarthAccess API...")
 
     # Authenticate with earthaccess
     setup_earthdata_auth()
@@ -118,11 +136,7 @@ def download_results(results, folder_name):
     print(f"{len(files)} files downloaded to {folder_name}")
 
 
-def download_earthaccess():
-    results, foldername = query_files()
+def download_earthaccess(args):
+    results, foldername = query_files(args)
     if (results, foldername) != (None, None):
         download_results(results, foldername)
-
-
-if __name__ == "__main__":
-    download_earthaccess
