@@ -1,10 +1,12 @@
+# I'm not sure this works anymore
 import argparse
+from aerosolobsviz.download_utils import validate_date
 from eodag import EODataAccessGateway, SearchResult
 from eodag import setup_logging
 import os
 
 
-def download_eodag():
+def parse_eodag_args():
     # parse inputs
     parser = argparse.ArgumentParser(
         description="Search Copernicus Data Space Ecosystem via EODAG."
@@ -14,25 +16,28 @@ def download_eodag():
         "-c",
         "--collection",
         type=str,
-        default="S5P_L2_AER_AI",
-        help="EODAG product type (e.g., S5P_L2_AER_AI, S5P_L2_AER_LH). Default: S5P_L2_AER_AI",
+        help="EODAG product type (e.g., S5P_L2_AER_AI, S5P_L2_AER_LH).",
     )
     parser.add_argument(
         "-s",
         "--start",
-        type=str,
+        type=validate_date,
         required=True,
         help="Start date in YYYY-MM-DD format (e.g., 2023-08-01)",
     )
     parser.add_argument(
         "-e",
         "--end",
-        type=str,
+        type=validate_date,
         required=True,
         help="End date in YYYY-MM-DD format (e.g., 2023-08-02)",
     )
 
-    args = parser.parse_args()
+    return parser.parse_args()
+
+
+def download_eodag(args):
+    print("Using EODAG API...")
     # Set download space
     workspace = "eodag_workspace_download"
     if not os.path.isdir(workspace):
@@ -96,7 +101,3 @@ def download_eodag():
             count_fail += 1
 
     print(f"\n\n{count_download}/{len(products_to_download)} Downloads complete")
-
-
-if __name__ == "__main__":
-    download_eodag()
