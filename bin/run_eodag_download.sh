@@ -1,4 +1,5 @@
 #!/bin/bash
+# Note this is now out of date
 
 # Get the directory where this bash script is located
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
