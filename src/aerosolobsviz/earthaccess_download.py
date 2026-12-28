@@ -101,7 +101,8 @@ def query_files():
         )
     else:
         folder_name = f"{args.product}_{args.start_date}_{args.end_date}"
-    return results, folder_name
+    folder_output = f"output/{folder_name}"
+    return results, folder_output
 
 
 def download_files(results, folder_name):

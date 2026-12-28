@@ -4,6 +4,7 @@ from aerosolobsviz.earthaccess_download import (
     # setup_earthdata_auth,
     parse_args,
     query_files,
+    download_files,
     download_earthaccess,
 )
 
@@ -21,8 +22,9 @@ from aerosolobsviz.earthaccess_download import (
 results, folder = query_files()
 if results is None:
     exit(1)
-print(f"Folder name: {folder}")
+"""
 print(f"Len results: {len(results):,}")
+print(f"Folder name: {folder}")
 versions = []
 total_size = 0
 for result in results:
@@ -34,5 +36,7 @@ for result in results:
 versions_unique = set(versions)
 print(f"Unique versions found: {versions_unique}")
 print(f"Total size of all files: {total_size:.2f} MB ({total_size / (1024):.2f} GB)")
+"""
 
+download_files(results[0], folder)
 # download_earthaccess()
