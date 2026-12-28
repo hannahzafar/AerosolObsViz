@@ -1,4 +1,3 @@
-# I'm not sure this works anymore
 import argparse
 from aerosolobsviz.download_utils import validate_date
 from eodag import EODataAccessGateway, SearchResult
@@ -6,7 +5,7 @@ from eodag import setup_logging
 import os
 
 
-def parse_eodag_args():
+def parse_args():
     # parse inputs
     parser = argparse.ArgumentParser(
         description="Search Copernicus Data Space Ecosystem via EODAG."
@@ -16,6 +15,7 @@ def parse_eodag_args():
         "-c",
         "--collection",
         type=str,
+        required=True,
         help="EODAG product type (e.g., S5P_L2_AER_AI, S5P_L2_AER_LH).",
     )
     parser.add_argument(
@@ -36,7 +36,8 @@ def parse_eodag_args():
     return parser.parse_args()
 
 
-def download_eodag(args):
+def download_eodag():
+    args = parse_args()
     print("Using EODAG API...")
     # Set download space
     workspace = "eodag_workspace_download"
@@ -101,3 +102,7 @@ def download_eodag(args):
             count_fail += 1
 
     print(f"\n\n{count_download}/{len(products_to_download)} Downloads complete")
+
+
+if __name__ == "__main__":
+    download_eodag()
