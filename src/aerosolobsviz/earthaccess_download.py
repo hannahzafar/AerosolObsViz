@@ -3,9 +3,10 @@
 import argparse
 import earthaccess
 from aerosolobsviz.download_utils import validate_date
+from typing import Optional
 
 
-def parse_arguments():
+def parse_args():
     """
     Parse command line arguments for target file(s).
 
@@ -21,16 +22,13 @@ def parse_arguments():
         required=True,
         help="Product short name",
     )
-    parser.add_argument(
-        "-v", "--version", type=str, required=True, help="Product version"
-    )
+    parser.add_argument("-v", "--version", type=str, help="Product version")
 
     parser.add_argument(
         "-gs",
         "--granule-string",
         type=str,
-        required=False,
-        help="Granule string (fix for VIIRS 16-day running average products)",
+        help="Granule string",
     )
 
     parser.add_argument(
@@ -68,42 +66,45 @@ def setup_earthdata_auth():
 
 
 def query_files():
-    # Parse input args
-    args = parse_arguments()
+    """
+    Query files from EarthAccess API
+    """
+    print("Using EarthAccess API...")
+    args = parse_args()
+    kwargs = {
+        "short_name": args.product,
+        "temporal": (args.start_date, args.end_date),
+        "cloud_hosted": True,
+    }
 
     # Authenticate with earthaccess
     setup_earthdata_auth()
 
     # Query results
     print("Querying results...")
-    # Include granule_string only if optional param is set
-    if args.granule_string is not None:
-        results = earthaccess.search_data(
-            short_name=args.product,
-            version=args.version,
-            granule_name=args.granule_string,
-            cloud_hosted=True,
-            temporal=(args.start_date, args.end_date),
-        )
-    else:
-        results = earthaccess.search_data(
-            short_name=args.product,
-            version=args.version,
-            cloud_hosted=True,
-            temporal=(args.start_date, args.end_date),
-        )
 
-    # print(len(results))
-    # print(results[0])
+    # Include version or granule_string only if optional param is set
+    if args.version:
+        kwargs["version"] = args.version
+    if args.granule_string:
+        kwargs["granule_name"] = args.granule_string
+
+    results = earthaccess.search_data(**kwargs)
+
     if len(results) < 1:
         print("No matching results found. Check input arguments")
         return None, None
 
-    folder_name = f"{args.product}_V{args.version}_{args.start_date}_{args.end_date}"
+    if args.version:
+        folder_name = (
+            f"{args.product}_V{args.version}_{args.start_date}_{args.end_date}"
+        )
+    else:
+        folder_name = f"{args.product}_{args.start_date}_{args.end_date}"
     return results, folder_name
 
 
-def download_results(results, folder_name):
+def download_files(results, folder_name):
     # Make sure to not overwrite existing
     try:
         import os
@@ -119,10 +120,11 @@ def download_results(results, folder_name):
 
 
 def download_earthaccess():
+    """Query and download files from EarthAccess API based on command line arguments."""
     results, foldername = query_files()
     if (results, foldername) != (None, None):
-        download_results(results, foldername)
+        download_files(results, foldername)
 
 
 if __name__ == "__main__":
-    download_earthaccess
+    download_earthaccess()
