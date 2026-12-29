@@ -3,7 +3,7 @@
 # Get the directory where this bash script is located
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 
-PYTHON_SCRIPT="$SCRIPT_DIR/run_download_earthaccess.py"
+PYTHON_SCRIPT="$SCRIPT_DIR/run_earthaccess.py"
 
 PRODUCT="PACE_OCI_L2_AER_UAA"
 

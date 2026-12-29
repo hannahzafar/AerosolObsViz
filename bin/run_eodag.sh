@@ -4,7 +4,7 @@
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 
 # Define the path to main.py
-PYTHON_SCRIPT="$SCRIPT_DIR/run_download_eodag.py"
+PYTHON_SCRIPT="$SCRIPT_DIR/run_eodag.py"
 
 # Set default collection (Aerosols)
 COLLECTION=${3:-"S5P_L2_AER_AI"} 
