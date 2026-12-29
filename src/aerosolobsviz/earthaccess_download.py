@@ -1,53 +1,8 @@
 """This script was developed from a download script used exclusively for VIIRS, which has been generalized for other products"""
 
-import argparse
 import earthaccess
 from aerosolobsviz.download_utils import validate_date
 from typing import Optional
-
-
-def parse_args():
-    """
-    Parse command line arguments for target file(s).
-
-    Returns:
-    argparse.Namespace: Parsed arguments
-    """
-    parser = argparse.ArgumentParser(description="Parse earth access input data")
-
-    parser.add_argument(
-        "-p",
-        "--product",
-        type=str,
-        required=True,
-        help="Product short name",
-    )
-    parser.add_argument("-v", "--version", type=str, help="Product version")
-
-    parser.add_argument(
-        "-gs",
-        "--granule-string",
-        type=str,
-        help="Granule string",
-    )
-
-    parser.add_argument(
-        "-s",
-        "--start-date",
-        type=validate_date,
-        required=True,
-        help="Start date in YYYY-MM-DD format",
-    )
-
-    parser.add_argument(
-        "-e",
-        "--end-date",
-        type=validate_date,
-        required=True,
-        help="End date in YYYY-MM-DD format",
-    )
-
-    return parser.parse_args()
 
 
 def setup_earthdata_auth():
@@ -65,15 +20,32 @@ def setup_earthdata_auth():
         return None
 
 
-def query_files():
+def query_files(
+    product: str,
+    start_date: str,
+    end_date: str,
+    version: Optional[str] = None,
+    granule_string: Optional[str] = None,
+    download: bool = False,
+):
     """
     Query files from EarthAccess API
+    Inputs:
+        product: str - Product short name
+        start_date: str - Start date in YYYY-MM-DD format
+        end_date: str - End date in YYYY-MM-DD format
+        version: Optional[str] - Product version (optional)
+        granule_string: Optional[str] - Granule string (optional)
+        download: bool - Whether to download the files (default: False)
+    Returns:
+        results: list - List of matching results from EarthAccess API
     """
     print("Using EarthAccess API...")
-    args = parse_args()
+    start_date = validate_date(start_date)
+    end_date = validate_date(end_date)
     kwargs = {
-        "short_name": args.product,
-        "temporal": (args.start_date, args.end_date),
+        "short_name": product,
+        "temporal": (start_date, end_date),
         "cloud_hosted": True,
     }
 
@@ -84,10 +56,10 @@ def query_files():
     print("Querying results...")
 
     # Include version or granule_string only if optional param is set
-    if args.version:
-        kwargs["version"] = args.version
-    if args.granule_string:
-        kwargs["granule_name"] = args.granule_string
+    if version is not None:
+        kwargs["version"] = version
+    if granule_string is not None:
+        kwargs["granule_name"] = granule_string
 
     results = earthaccess.search_data(**kwargs)
 
@@ -95,13 +67,14 @@ def query_files():
         print("No matching results found. Check input arguments")
         return None, None
 
-    if args.version:
-        folder_name = (
-            f"{args.product}_V{args.version}_{args.start_date}_{args.end_date}"
-        )
+    if version:
+        folder_name = f"{product}_V{version}_{start_date}_{end_date}"
     else:
-        folder_name = f"{args.product}_{args.start_date}_{args.end_date}"
+        folder_name = f"{product}_{start_date}_{end_date}"
     folder_output = f"output/{folder_name}"
+    if download:
+        download_files(results, folder_output)
+
     return results, folder_output
 
 
@@ -115,17 +88,5 @@ def download_files(results, folder_name):
         print(e)
         return
 
-    # print(download_folder)
     files = earthaccess.download(results, folder_name)
     print(f"{len(files)} files downloaded to {folder_name}")
-
-
-def download_earthaccess():
-    """Query and download files from EarthAccess API based on command line arguments."""
-    results, foldername = query_files()
-    if (results, foldername) != (None, None):
-        download_files(results, foldername)
-
-
-if __name__ == "__main__":
-    download_earthaccess()
